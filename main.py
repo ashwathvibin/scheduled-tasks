@@ -1,38 +1,50 @@
-# To run and test the code you need to update 4 places:
-# 1. Change MY_EMAIL/MY_PASSWORD to your own details.
-# 2. Go to your email provider and make it allow less secure apps.
-# 3. Update the SMTP ADDRESS to match your email provider.
-# 4. Update birthdays.csv to contain today's month and day.
-# See the solution video in the 100 Days of Python Course for explainations.
+##################### Extra Hard Starting Project ######################
 
+# 1. Update the birthdays.csv
 
-from datetime import datetime
+# 2. Check if today matches a birthday in the birthdays.csv
+
+# 3. If step 2 is true, pick a random letter from letter templates and replace the [NAME] with the person's actual name from birthdays.csv
+
+# 4. Send the letter generated in step 3 to that person's email address.
 import pandas
-import random
 import smtplib
-import os
+import random
+birth_dates = pandas.read_csv("birthdays.csv")
+print(birth_dates)
+lst_names = [name for name in birth_dates["name"]]
+print(lst_names)
+lst_email = [email for email in birth_dates["email"]]
+print(lst_email)
+lst_birthyear = [age for age in birth_dates["year"]]
+print(lst_birthyear)
+lst_birthmonth = [month for month in birth_dates["month"]]
+print(lst_birthmonth)
+lst_birthday = [day for day in birth_dates["day"]]
+print(lst_birthday)
+from datetime import datetime
+now = datetime.now()
+present_month = now.month
+present_day = now.day
+lst_date_time = []
+mail = "gav697495@gmail.com"
+password = "wnub qzay psbm vmwt"
+for i in range(0,len(lst_names)):
+    birth = datetime(lst_birthyear[i], lst_birthmonth[i], lst_birthday[i])
+    lst_date_time.append(birth)
+print(lst_date_time)
+with open("./letter_templates/letter_1.txt") as wish1:
+    wishes = wish1.read()
+with open("./letter_templates/letter_2.txt") as wish2:
+    wishes2 = wish2.read()
+lst_wishes = [wishes, wishes2]
+for birth_dates in lst_date_time:
 
-# import os and use it to get the Github repository secrets
-MY_EMAIL = os.environ.get("MY_EMAIL")
-MY_PASSWORD = os.environ.get("MY_PASSWORD")
+    if birth_dates.month == present_month and birth_dates.day == present_day:
+        index = lst_date_time.index(birth_dates)
+        birthday_wish = random.choice(lst_wishes).replace( "[NAME]",lst_names[index] )
+        with smtplib.SMTP("smtp.gmail.com",587) as server:
+            server.starttls()
+            server.login(user =mail, password =password )
+            server.sendmail(from_addr=mail,to_addrs=lst_email[index],msg = birthday_wish)
 
-today = datetime.now()
-today_tuple = (today.month, today.day)
-
-data = pandas.read_csv("birthdays.csv")
-birthdays_dict = {(data_row["month"], data_row["day"])                  : data_row for (index, data_row) in data.iterrows()}
-if today_tuple in birthdays_dict:
-    birthday_person = birthdays_dict[today_tuple]
-    file_path = f"letter_templates/letter_{random.randint(1, 3)}.txt"
-    with open(file_path) as letter_file:
-        contents = letter_file.read()
-        contents = contents.replace("[NAME]", birthday_person["name"])
-
-    with smtplib.SMTP("YOUR EMAIL PROVIDER SMTP SERVER ADDRESS") as connection:
-        connection.starttls()
-        connection.login(MY_EMAIL, MY_PASSWORD)
-        connection.sendmail(
-            from_addr=MY_EMAIL,
-            to_addrs=birthday_person["email"],
-            msg=f"Subject:Happy Birthday!\n\n{contents}"
-        )
